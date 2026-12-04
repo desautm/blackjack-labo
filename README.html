@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>readme</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="README_files/libs/clipboard/clipboard.min.js"></script>
+<script src="README_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="README_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="README_files/libs/quarto-html/popper.min.js"></script>
+<script src="README_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="README_files/libs/quarto-html/anchor.min.js"></script>
+<link href="README_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="README_files/libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="README_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="README_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="README_files/libs/bootstrap/bootstrap-efbb37e9afcc02144ebbc7afd12a776f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<section id="blackjack-laboratoire-de-probabilités" class="level1" data-align="center">
+<h1>♠ Blackjack — Laboratoire de probabilités ♥</h1>
+<p><strong>Une application web pédagogique pour explorer les probabilités, le hasard et la prise de décision.</strong></p>
+<p><img src="https://img.shields.io/badge/version-0.2.0-18794e" class="img-fluid" alt="Version"> <img src="https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&amp;logoColor=white" class="img-fluid" alt="Node.js"> <img src="https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&amp;logoColor=black.png" class="img-fluid" alt="JavaScript"> <img src="https://img.shields.io/badge/dépendances-0-blue.png" class="img-fluid" alt="Dépendances"></p>
+<p><em>Des cartes, des probabilités et des décisions — sans argent réel.</em></p>
+<p><a href="#présentation">Présentation</a> · <a href="#fonctionnalités">Fonctionnalités</a> · <a href="#installation-locale">Installation</a> · <a href="#déploiement-sur-render">Déploiement</a> · <a href="#stockage-et-sauvegarde">Données</a></p>
+</section>
+<hr>
+<section id="présentation" class="level2">
+<h2 class="anchored" data-anchor-id="présentation">Présentation</h2>
+<p>Blackjack — Laboratoire de probabilités est une application destinée à l’enseignement des mathématiques au collégial, notamment dans le cours <strong>Énigmes, logique et jeux</strong>.</p>
+<p>Elle permet aux étudiants d’expérimenter le blackjack dans un environnement contrôlé, puis à l’enseignant d’exploiter les résultats pour étudier les probabilités, l’espérance de gain, la variabilité des résultats et le comptage des cartes.</p>
+<blockquote class="blockquote">
+<p>[!NOTE] L’application est exclusivement pédagogique. Les mises et les soldes sont entièrement fictifs. Aucun dépôt ni paiement réel n’est possible.</p>
+</blockquote>
+</section>
+<section id="fonctionnalités" class="level2">
+<h2 class="anchored" data-anchor-id="fonctionnalités">Fonctionnalités</h2>
+<section id="portail-étudiant" class="level3">
+<h3 class="anchored" data-anchor-id="portail-étudiant">Portail étudiant</h3>
+<ul>
+<li>Rejoindre une activité à l’aide d’un code de classe et d’un pseudonyme.</li>
+<li>Choisir une mise virtuelle avant chaque distribution.</li>
+<li>Tirer une carte, rester ou séparer une paire lorsque les conditions le permettent.</li>
+<li>Consulter son solde, ses cartes et ses résultats.</li>
+<li>Visualiser le compte courant et le compte réel lorsque l’enseignant les autorise.</li>
+<li>Reprendre sa session dans le même navigateur tant que le jeton et les données du serveur sont conservés.</li>
+</ul>
+</section>
+<section id="portail-enseignant" class="level3">
+<h3 class="anchored" data-anchor-id="portail-enseignant">Portail enseignant</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Paramètre</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nom de l’activité</td>
+<td>Identifier une expérience ou un groupe</td>
+</tr>
+<tr class="even">
+<td>Capital initial</td>
+<td>Solde virtuel de chaque étudiant</td>
+</tr>
+<tr class="odd">
+<td>Mise proposée</td>
+<td>Mise de référence, modifiable par l’étudiant</td>
+</tr>
+<tr class="even">
+<td>Nombre de jeux</td>
+<td>1, 2, 4, 6 ou 8 jeux de 52 cartes</td>
+</tr>
+<tr class="odd">
+<td>Affichage des comptes</td>
+<td>Activable ou désactivable pendant l’activité</td>
+</tr>
+<tr class="even">
+<td>Code de classe</td>
+<td>Généré automatiquement à la création</td>
+</tr>
+</tbody>
+</table>
+<p>L’enseignant peut actualiser les résultats, consulter les soldes, les comptes réels actuels et l’historique des mains terminées, puis exporter les données en CSV.</p>
+</section>
+</section>
+<section id="règles-du-jeu" class="level2">
+<h2 class="anchored" data-anchor-id="règles-du-jeu">Règles du jeu</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 84%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Règle</th>
+<th>Version 0.2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mise</td>
+<td>Entière, de 1 au solde disponible</td>
+</tr>
+<tr class="even">
+<td>Blackjack naturel</td>
+<td>Gain net de 3:2</td>
+</tr>
+<tr class="odd">
+<td>Victoire ordinaire</td>
+<td>Gain net de 1:1</td>
+</tr>
+<tr class="even">
+<td>Égalité</td>
+<td>Aucun gain ni perte</td>
+</tr>
+<tr class="odd">
+<td>Croupier</td>
+<td>Tire sous 17 et reste sur 17, même souple</td>
+</tr>
+<tr class="even">
+<td>Séparation (<em>split</em>)</td>
+<td>Une fois par distribution, deux cartes de même rang et solde suffisant pour deux mises</td>
+</tr>
+<tr class="odd">
+<td>As séparés</td>
+<td>Une seule carte supplémentaire par as</td>
+</tr>
+<tr class="even">
+<td>21 après séparation</td>
+<td>Victoire ordinaire, sans prime de blackjack</td>
+</tr>
+<tr class="odd">
+<td>Doublement et assurance</td>
+<td>Non disponibles</td>
+</tr>
+<tr class="even">
+<td>Sabot</td>
+<td>Indépendant pour chaque étudiant</td>
+</tr>
+<tr class="odd">
+<td>Mélange</td>
+<td>Avant une distribution si le nombre de cartes restantes est inférieur au maximum de 20 cartes et de 25 % du sabot initial</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="comptage-des-cartes-hi-lo" class="level2">
+<h2 class="anchored" data-anchor-id="comptage-des-cartes-hi-lo">Comptage des cartes — Hi-Lo</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Cartes</th>
+<th style="text-align: center;">Valeur Hi-Lo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">2, 3, 4, 5, 6</td>
+<td style="text-align: center;">+1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">7, 8, 9</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">10, V, D, R, A</td>
+<td style="text-align: center;">−1</td>
+</tr>
+</tbody>
+</table>
+<p>Le <strong>compte courant</strong> (<em>running count</em>, RC) est la somme des valeurs des cartes révélées depuis le dernier mélange. La carte cachée du croupier n’est comptée qu’à sa révélation.</p>
+<p>Le <strong>compte réel</strong> (<em>true count</em>, TC) normalise le compte courant selon le nombre de jeux restants :</p>
+<p><span class="math display">\[
+TC = \frac{RC}{\text{nombre de cartes non distribuées}/52}
+\]</span></p>
+<p>Par exemple, un compte courant de +6 avec 104 cartes non distribuées donne un compte réel de +3. Les comptes initiaux sont enregistrés avant la distribution; les sous-mains issues d’une séparation partagent les mêmes comptes initiaux.</p>
+</section>
+<section id="installation-locale" class="level2">
+<h2 class="anchored" data-anchor-id="installation-locale">Installation locale</h2>
+<section id="prérequis" class="level3">
+<h3 class="anchored" data-anchor-id="prérequis">Prérequis</h3>
+<ul>
+<li>Node.js 20 ou une version ultérieure.</li>
+<li>Un navigateur web moderne.</li>
+<li>VS Code (facultatif, recommandé pour le développement).</li>
+</ul>
+<p>Aucune dépendance npm externe ni base de données distante n’est nécessaire.</p>
+</section>
+<section id="démarrage-sous-windows-powershell" class="level3">
+<h3 class="anchored" data-anchor-id="démarrage-sous-windows-powershell">Démarrage sous Windows (PowerShell)</h3>
+<p>Ouvrir le dossier du projet dans VS Code, puis son terminal intégré. Si Node.js est installé en version portable, adapter le chemin suivant :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">Path</span> <span class="op">=</span> <span class="st">"C:\Outils\nodejs;</span><span class="va">$env</span><span class="op">:</span><span class="va">Path</span><span class="st">"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>node <span class="op">--</span>version</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Définir un mot de passe de développement et démarrer le serveur :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">TEACHER_PASSWORD</span> <span class="op">=</span> <span class="st">"test123"</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>npm<span class="op">.</span><span class="fu">cmd</span> <span class="fu">start</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Ouvrir <strong><a href="http://localhost:3000">http://localhost:3000</a></strong>. Arrêter le serveur avec <code>Ctrl+C</code>.</p>
+</section>
+<section id="développement-avec-vs-code" class="level3">
+<h3 class="anchored" data-anchor-id="développement-avec-vs-code">Développement avec VS Code</h3>
+<p>Créer localement <code>.vscode/launch.json</code> :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"version"</span><span class="fu">:</span> <span class="st">"0.2.0"</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"configurations"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"node"</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"request"</span><span class="fu">:</span> <span class="st">"launch"</span><span class="fu">,</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"Blackjack - Développement"</span><span class="fu">,</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"runtimeExecutable"</span><span class="fu">:</span> <span class="st">"C:</span><span class="ch">\\</span><span class="st">Outils</span><span class="ch">\\</span><span class="st">nodejs</span><span class="ch">\\</span><span class="st">node.exe"</span><span class="fu">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"runtimeArgs"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"--watch"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"program"</span><span class="fu">:</span> <span class="st">"${workspaceFolder}/server.mjs"</span><span class="fu">,</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"cwd"</span><span class="fu">:</span> <span class="st">"${workspaceFolder}"</span><span class="fu">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"console"</span><span class="fu">:</span> <span class="st">"integratedTerminal"</span><span class="fu">,</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"env"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>                <span class="dt">"TEACHER_PASSWORD"</span><span class="fu">:</span> <span class="st">"test123"</span><span class="fu">,</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>                <span class="dt">"PORT"</span><span class="fu">:</span> <span class="st">"3000"</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>            <span class="fu">},</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"skipFiles"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"&lt;node_internals&gt;/**"</span><span class="ot">]</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Adapter le chemin de Node.js au besoin. Appuyer sur <code>F5</code> pour démarrer, <code>Shift+F5</code> pour arrêter. Actualiser le navigateur après une modification de l’interface. Prettier permet de formater le code avec <code>Shift+Alt+F</code>.</p>
+</section>
+</section>
+<section id="utilisation-en-classe" class="level2">
+<h2 class="anchored" data-anchor-id="utilisation-en-classe">Utilisation en classe</h2>
+<ol type="1">
+<li>L’enseignant ouvre le portail enseignant et saisit son mot de passe.</li>
+<li>Il crée une activité et communique le code généré aux étudiants.</li>
+<li>Les étudiants ouvrent la même adresse web, saisissent le code et un pseudonyme.</li>
+<li>Ils jouent avec leur capital virtuel selon les consignes de l’activité.</li>
+<li>L’enseignant clique sur <strong>Actualiser</strong>, consulte les résultats et choisit <strong>Exporter CSV</strong>.</li>
+</ol>
+<p>Pour reprendre une session étudiante, conserver les données du navigateur et éviter de cliquer sur <strong>Changer de session</strong>.</p>
+</section>
+<section id="exportation-csv" class="level2">
+<h2 class="anchored" data-anchor-id="exportation-csv">Exportation CSV</h2>
+<p>Le portail enseignant génère un fichier nommé <code>&lt;code&gt;.csv</code>, encodé en UTF-8 avec BOM et utilisant le point-virgule comme séparateur. Une ligne correspond à une main terminée ou à une sous-main après séparation.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 51%">
+<col style="width: 48%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Colonnes</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Étudiant, Main, Sous-main</td>
+<td>Identification de la main</td>
+</tr>
+<tr class="even">
+<td>Cartes, Croupier</td>
+<td>Cartes finales</td>
+</tr>
+<tr class="odd">
+<td>RC initial, TC initial, Jeux restants</td>
+<td>État du comptage avant distribution</td>
+</tr>
+<tr class="even">
+<td>Mise, Gain, Solde</td>
+<td>Résultats financiers fictifs</td>
+</tr>
+<tr class="odd">
+<td>Décisions</td>
+<td>Actions effectuées</td>
+</tr>
+</tbody>
+</table>
+<p>Le fichier peut être importé dans Excel ou analysé avec Python ou R. Actualiser le portail avant l’exportation pour récupérer les derniers résultats.</p>
+</section>
+<section id="déploiement-sur-render" class="level2">
+<h2 class="anchored" data-anchor-id="déploiement-sur-render">Déploiement sur Render</h2>
+<ol type="1">
+<li>Publier le code dans un dépôt GitHub, de préférence privé.</li>
+<li>Dans <a href="https://dashboard.render.com/">Render</a>, créer un <strong>Web Service</strong> associé au dépôt.</li>
+<li>Choisir l’environnement Node.js et configurer les paramètres suivants.</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 78%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Branch</td>
+<td><code>main</code> (ou la branche utilisée)</td>
+</tr>
+<tr class="even">
+<td>Build Command</td>
+<td><code>npm install</code></td>
+</tr>
+<tr class="odd">
+<td>Start Command</td>
+<td><code>npm start</code></td>
+</tr>
+<tr class="even">
+<td>Environment variable</td>
+<td><code>TEACHER_PASSWORD</code> : mot de passe robuste et distinct du mot de passe local</td>
+</tr>
+</tbody>
+</table>
+<p>Render fournit le port via la variable <code>PORT</code>. Utiliser l’adresse HTTPS fournie après le déploiement. Si le déploiement automatique est activé, un push sur la branche associée déclenche une mise à jour.</p>
+<p>Le Dockerfile fourni permet également un déploiement dans un environnement Docker. Il utilise Node.js 22 et le dossier <code>/data</code> pour le stockage.</p>
+</section>
+<section id="stockage-et-sauvegarde" class="level2">
+<h2 class="anchored" data-anchor-id="stockage-et-sauvegarde">Stockage et sauvegarde</h2>
+<p>La version 0.2 utilise un fichier JSON local. <strong>Supabase n’est pas requis.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 36%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Valeur par défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TEACHER_PASSWORD</code></td>
+<td>Mot de passe enseignant</td>
+<td>Obligatoire</td>
+</tr>
+<tr class="even">
+<td><code>PORT</code></td>
+<td>Port HTTP</td>
+<td><code>3000</code></td>
+</tr>
+<tr class="odd">
+<td><code>DATA_DIR</code></td>
+<td>Dossier de stockage</td>
+<td><code>./data</code> (hors Docker)</td>
+</tr>
+</tbody>
+</table>
+<p>Le fichier <code>db.json</code> conserve les activités, les joueurs, les sabots, les mains en cours et les historiques. Les sessions d’authentification enseignant sont conservées en mémoire et ne survivent pas au redémarrage du serveur.</p>
+<blockquote class="blockquote">
+<p>[!WARNING] Sur Render, sans disque persistant, les données peuvent être perdues lors d’un redémarrage ou d’un redéploiement. Exporter les résultats CSV avant chaque mise à jour. Un CSV conserve les résultats des mains terminées, mais ne permet pas de restaurer les sessions complètes.</p>
+</blockquote>
+<p>Pour une conservation durable, utiliser un volume persistant si l’offre d’hébergement le permet, définir <code>DATA_DIR</code> vers son point de montage et sauvegarder régulièrement <code>db.json</code>. Ne faire fonctionner qu’un seul processus serveur par fichier de données.</p>
+<p>Ne jamais publier les fichiers <code>.env</code>, <code>.vscode/launch.json</code> contenant un secret, <code>data/</code> ou les exportations CSV étudiantes sur GitHub.</p>
+</section>
+<section id="structure-du-projet" class="level2">
+<h2 class="anchored" data-anchor-id="structure-du-projet">Structure du projet</h2>
+<pre class="text"><code>blackjack-labo/
+├── public/
+│   ├── index.html       # Structure de l'interface
+│   ├── style.css        # Apparence de l'application
+│   └── app.js           # Portails et exportation CSV
+├── server.mjs           # API, règles et stockage JSON
+├── package.json         # Configuration Node.js
+├── Dockerfile           # Déploiement Docker
+├── README.md            # Documentation
+├── .gitignore           # Exclusions Git (à configurer localement)
+└── data/                # Créé au démarrage, hors Git
+    └── db.json</code></pre>
+</section>
+<section id="historique-des-versions" class="level2">
+<h2 class="anchored" data-anchor-id="historique-des-versions">Historique des versions</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 6%">
+<col style="width: 93%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Version</th>
+<th>Évolutions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>0.2</strong></td>
+<td>Mises variables, séparation des paires, gestion des sous-mains et export CSV enrichi</td>
+</tr>
+<tr class="even">
+<td>0.1</td>
+<td>Portails étudiant et enseignant, activités, sabot individuel, comptage Hi-Lo et stockage local</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="limites-et-pistes-de-développement" class="level2">
+<h2 class="anchored" data-anchor-id="limites-et-pistes-de-développement">Limites et pistes de développement</h2>
+<ul>
+<li>Ajouter le doublement de la mise et d’autres variantes des règles.</li>
+<li>Améliorer les statistiques et les graphiques pédagogiques.</li>
+<li>Ajouter une procédure de récupération des sessions et une protection contre les tentatives répétées de connexion.</li>
+<li>Envisager une base de données persistante dans une version ultérieure.</li>
+<li>Valider la confidentialité et les exigences institutionnelles avant toute utilisation avec des données étudiantes réelles.</li>
+</ul>
+<p>Ce projet est un prototype pédagogique non audité. Aucune licence de redistribution n’est spécifiée dans l’archive originale.</p>
+<hr>
+<div data-align="center">
+<p><strong>♣ Développé pour l’enseignement des mathématiques au collégial ♦</strong></p>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

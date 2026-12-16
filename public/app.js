@@ -1,3 +1,33 @@
+import { actions, strategy, visibility } from "./strategy.js";
+import { dashboard, checks } from "./dashboard.js";
+import { watch } from "./live.js";
+let controller, current;
+function startStudent(p) {
+  student(p);
+  const signal = controller.signal;
+  watch(
+    controller,
+    st,
+    async () => {
+      if (busy) return;
+      const previous = current;
+      const next = await api("state");
+      if (
+        signal.aborted ||
+        busy ||
+        previous !== current ||
+        JSON.stringify(next) === JSON.stringify(current)
+      )
+        return;
+      const bet = document.querySelector("#bet")?.value;
+      student(next);
+      if (bet && document.querySelector("#bet"))
+        document.querySelector("#bet").value = bet;
+    },
+    error,
+    15000,
+  );
+}
 const app = document.querySelector("#app");
 let mode = "student",
   st = localStorage.getItem("bj-st") || "",
@@ -32,10 +62,22 @@ async function api(a, b = {}) {
     body: JSON.stringify(b),
   });
   let j = await r.json();
-  if (j.error) throw Error(j.error);
+  if (j?.error) throw Error(j.error);
   return j;
 }
 function error(e) {
+  if (e.message === "Connexion enseignant requise") {
+    tt = "";
+    sessionStorage.removeItem("bj-tt");
+    render();
+    return;
+  }
+  if (e.message === "Session inconnue" && st) {
+    st = "";
+    localStorage.removeItem("bj-st");
+    render();
+    return;
+  }
   let p = document.querySelector("#error");
   if (p) p.textContent = e.message;
   else alert(e.message);
@@ -51,8 +93,45 @@ function form(id, fn) {
   };
 }
 function student(p) {
+  if (mode !== "student" || !st) return;
+  delete p.token;
+  current = p;
+  const percent = p.count
+    ? (100 * p.count.remaining) / (52 * p.config.decks)
+    : 0;
   let h = p.hand;
-  app.innerHTML = `<section><h2>${esc(p.config.title)}</h2><div class="stats"><div>Solde virtuel<strong>${num(p.balance)}</strong></div><div>Mains jouées<strong>${p.played}</strong></div><div>Mise de référence<strong>${p.config.bet}</strong></div></div>${p.count ? `<p>Compte courant : ${p.count.rc} · Compte réel : <b>${num(p.count.tc)}</b> · Jeux restants : ${num(p.count.decks)}</p>` : ""}</section><section class="felt"><h3>Croupier</h3><div class="cards">${cards(h?.dealer || [])}</div>${(h?.parts || [{ cards: h?.cards || [] }]).map((x, i) => `<div class="subhand ${h?.parts?.length > 1 && !h.done && i === (h.active || 0) ? "active" : ""}"><h3>${h?.parts?.length > 1 ? "Main " + (i + 1) : "Votre main"}</h3><div class="cards">${cards(x.cards)}</div>${x.gain !== undefined ? `<p>Résultat : ${num(x.gain)}</p>` : x.done ? "Terminée" : ""}</div>`).join("")}<p>${h?.done ? (h.gain > 0 ? "Gain : +" : h.gain < 0 ? "Perte : " : "Égalité : ") + num(h.gain) : h ? "À vous de jouer" : "Prêt à jouer"}</p></section><div class="actions">${!h || h.done ? `<label class="bet-input">Mise virtuelle<input id="bet" type="number" min="1" max="${Math.floor(p.balance)}" step="1" value="${Math.min(Math.floor(p.balance), h?.bet || p.config.bet)}"></label><button data-action="deal" ${p.balance < 1 ? "disabled" : ""}>Distribuer</button>` : `<button data-action="hit">Tirer</button><button data-action="stand">Rester</button>${p.canSplit ? '<button data-action="split">Séparer</button>' : ""}`}</div><p id="error" class="error"></p><button id="leave">Changer de session</button>`;
+  app.innerHTML = `<div class="playArea"><div><section><h2>${esc(p.config.title)}</h2><div class="stats"><div>Solde virtuel<strong>${num(p.balance)}</strong></div><div>Mains jouées<strong>${p.played}</strong></div><div>${h && !h.done ? "Mise engagée" : "Mise de référence"}<strong>${h && !h.done ? h.bet * (h.parts?.length || 1) : p.config.bet}</strong></div></div>${p.count ? `<p>Compte courant : ${p.count.rc} · Compte réel : <b>${num(p.count.tc)}</b> · Paquets initiaux : ${p.config.decks}</p><p>${p.count.remaining} cartes · ≈ ${num(p.count.decks)} paquets · ${num(percent)} %</p><progress aria-label="Sabot restant" value="${percent}" max="100"></progress>` : ""}</section><section class="felt"><h3>Croupier</h3><div class="cards">${cards(h?.dealer || [])}</div>${(h?.parts || [{ cards: h?.cards || [] }]).map((x, i) => `<div class="subhand ${h?.parts?.length > 1 && !h.done && i === (h.active || 0) ? "active" : ""}"><h3>${h?.parts?.length > 1 ? "Main " + (i + 1) : "Votre main"}</h3><div class="cards">${cards(x.cards)}</div>${x.gain !== undefined ? `<p>Résultat : ${num(x.gain)}</p>` : x.done ? "Terminée" : ""}</div>`).join("")}<p>${h?.done ? (h.gain > 0 ? "Gain : +" : h.gain < 0 ? "Perte : " : "Égalité : ") + num(h.gain) : h ? "À vous de jouer" : "Prêt à jouer"}</p></section><div class="actions">${!h || h.done ? `<label class="bet-input">Mise virtuelle<input id="bet" type="number" min="1" max="${Math.floor(p.balance)}" step="1" value="${Math.min(Math.floor(p.balance), h?.bet || p.config.bet)}"></label><button data-action="deal" ${p.balance < 1 ? "disabled" : ""}>Distribuer</button>` : `<button data-action="hit">Tirer</button><button data-action="stand">Rester</button>${p.canSplit ? '<button data-action="split">Séparer</button>' : ""}`}</div><p id="error" class="error"></p></div><div id="strategy"></div></div>
+  <section><details id="past"><summary>Historique des mains (${p.played})</summary><div class="scroll"></div><nav></nav></details></section>
+  <button id="leave">Changer de session</button>`;
+  strategy(p, api);
+  const past = document.querySelector("#past");
+  async function page(offset) {
+    const node = past.querySelector(".scroll");
+    node.textContent = "Chargement…";
+    try {
+      const { items, more } = await api("history", { offset });
+      node.innerHTML = items.length
+        ? `<table><thead><tr><th>Main</th><th>Vos cartes</th><th>Croupier</th><th>Décisions</th><th>Mise</th><th>Gain</th><th>Capital</th></tr></thead><tbody>${items.map((x) => `<tr><td>${x.round} / ${x.part}</td><td>${x.cards.map(rank).join(" ")}</td><td>${x.dealer.map(rank).join(" ")}</td><td>${x.actions.map((a) => `<span class="badge ${a}">${actions[a]}</span>`).join(" ")}</td><td>${num(x.bet)}</td><td class="${x.gain > 0 ? "positive" : "red"}">${x.gain > 0 ? "+" : ""}${num(x.gain)}</td><td>${num(x.balance)}</td></tr>`).join("")}</tbody></table>`
+        : "Aucune main terminée.";
+      const nav = past.querySelector("nav");
+      nav.replaceChildren();
+      for (const [label, target] of [
+        ["Plus récentes", offset - 25],
+        ["Plus anciennes", more ? offset + 25 : -1],
+      ]) {
+        if (target < 0) continue;
+        const button = document.createElement("button");
+        button.textContent = label;
+        button.onclick = () => page(target);
+        nav.append(button);
+      }
+    } catch (e) {
+      node.textContent = e.message;
+    }
+  }
+  past.ontoggle = () => {
+    if (past.open) page(0);
+  };
   document.querySelectorAll("[data-action]").forEach(
     (b) =>
       (b.onclick = async () => {
@@ -65,7 +144,7 @@ function student(p) {
               b.dataset.action,
               b.dataset.action === "deal"
                 ? { bet: document.querySelector("#bet").value }
-                : {},
+                : visibility(),
             ),
           );
         } catch (e) {
@@ -83,98 +162,45 @@ function student(p) {
   };
 }
 function teacher() {
-  app.innerHTML = `<section><h2>Créer une activité</h2><form id="create"><label>Nom<input name="title" required></label><label>Capital virtuel<input type="number" name="capital" value="1000" min="1" required></label><label>Mise initiale proposée<input type="number" name="bet" value="10" min="1" required></label><label>Nombre de jeux<select name="decks">${[1, 2, 4, 6, 8].map((n) => `<option ${n === 6 ? "selected" : ""}>${n}</option>`)}</select></label><label><input type="checkbox" name="showCount"> Afficher les comptes aux étudiants</label><button>Créer</button></form><p id="error" class="error"></p></section><section><h2>Activités et résultats</h2><button id="refresh">Actualiser</button><div id="rooms"></div></section>`;
+  app.innerHTML = `<section><h2>Créer une activité</h2><form id="create"><label>Nom<input name="title" required></label><label>Capital virtuel<input type="number" name="capital" value="100" min="1" required></label><label>Mise initiale proposée<input type="number" name="bet" value="10" min="1" required></label><label>Nombre de jeux<select name="decks">${[1, 2, 4, 6, 8].map((n) => `<option ${n === 6 ? "selected" : ""}>${n}</option>`)}</select></label>${checks({ base: true, highlight: true })}<button>Créer</button></form><p id="error" class="error"></p></section><section><h2>Activités et résultats</h2><button id="refresh">Actualiser</button><div id="rooms"></div></section>`;
+  const el = document.querySelector("#rooms");
+  rooms = [];
+  const update = dashboard(el, rooms, api, esc, rank, error);
+  const refresh = watch(
+    controller,
+    tt,
+    async (full) => {
+      const cursors = full
+        ? {}
+        : Object.fromEntries(
+            rooms.flatMap((r) =>
+              r.players.map((p) => [
+                p.id,
+                [p.history.length, p.decisions.length],
+              ]),
+            ),
+          );
+      const data = await api("rooms", { cursors });
+      if (el.isConnected) update(data);
+    },
+    error,
+    8000,
+  );
   form("create", async (b) => {
     await api("create", b);
-    await refresh();
+    refresh();
   });
-  document.querySelector("#refresh").onclick = () => refresh().catch(error);
-  refresh().catch(error);
-}
-function csv(r) {
-  let rows = [
-    [
-      "Étudiant",
-      "Main",
-      "Sous-main",
-      "Cartes",
-      "Croupier",
-      "RC initial",
-      "TC initial",
-      "Jeux restants",
-      "Mise",
-      "Gain",
-      "Solde",
-      "Décisions",
-    ],
-  ];
-  for (let p of r.players)
-    p.history.forEach((h, i) =>
-      rows.push([
-        p.name,
-        h.round ?? i + 1,
-        h.part ?? 1,
-        h.cards.map(rank).join(" "),
-        h.dealer.map(rank).join(" "),
-        h.start.rc,
-        num(h.start.tc),
-        num(h.start.decks),
-        h.bet,
-        h.gain,
-        h.balance,
-        h.actions.join(" "),
-      ]),
-    );
-  let text = rows
-    .map((row) =>
-      row
-        .map(
-          (v) =>
-            '"' +
-            String(v)
-              .replace(/^[=+@-](?=\D)/, "'$&")
-              .replaceAll('"', '""') +
-            '"',
-        )
-        .join(";"),
-    )
-    .join("\r\n");
-  let u = URL.createObjectURL(
-    new Blob(["\ufeff" + text], { type: "text/csv" }),
-  );
-  let a = document.createElement("a");
-  a.href = u;
-  a.download = r.code + ".csv";
-  a.click();
-  URL.revokeObjectURL(u);
-}
-async function refresh() {
-  rooms = await api("rooms");
-  let el = document.querySelector("#rooms");
-  if (!el) return;
-  el.innerHTML = rooms
-    .map(
-      (r, i) =>
-        `<section><h3>${esc(r.title)} — ${r.code}</h3><p>${r.decks} jeux · Capital ${r.capital} · ${r.players.length} étudiants</p><label><input type="checkbox" data-toggle="${i}" ${r.showCount ? "checked" : ""}> Afficher les comptes</label><button data-csv="${i}">Exporter CSV</button>${r.players.map((p) => `<details><summary>${esc(p.name)} · ${p.history.length} mains · Solde ${num(p.balance)} · TC actuel ${num(p.count.tc)}</summary><div class="scroll"><table><thead><tr><th>Main</th><th>Cartes</th><th>Croupier</th><th>RC initial</th><th>TC initial</th><th>Mise</th><th>Gain</th><th>Solde</th></tr></thead><tbody>${p.history.map((h, j) => `<tr><td>${h.round ?? j + 1}${h.split ? " / " + h.part : ""}</td><td>${h.cards.map(rank).join(" ")}</td><td>${h.dealer.map(rank).join(" ")}</td><td>${h.start.rc}</td><td>${num(h.start.tc)}</td><td>${h.bet}</td><td>${h.gain}</td><td>${h.balance}</td></tr>`).join("")}</tbody></table></div></details>`).join("")}</section>`,
-    )
-    .join("");
-  el.querySelectorAll("[data-csv]").forEach(
-    (b) => (b.onclick = () => csv(rooms[b.dataset.csv])),
-  );
-  el.querySelectorAll("[data-toggle]").forEach(
-    (b) =>
-      (b.onchange = () =>
-        api("toggle", {
-          code: rooms[b.dataset.toggle].code,
-          showCount: b.checked,
-        }).catch(error)),
-  );
+  document.querySelector("#refresh").onclick = () => refresh(true);
 }
 async function render() {
+  controller?.abort();
+  controller = new AbortController();
+  const signal = controller.signal;
   try {
     if (mode === "student") {
       if (st) {
-        student(await api("state"));
+        const p = await api("state");
+        if (!signal.aborted) startStudent(p);
         return;
       }
       app.innerHTML =
@@ -183,7 +209,7 @@ async function render() {
         let p = await api("join", b);
         st = p.token;
         localStorage.setItem("bj-st", st);
-        student(p);
+        if (!signal.aborted) startStudent(p);
       });
     } else {
       if (tt) {
@@ -199,9 +225,7 @@ async function render() {
       });
     }
   } catch (e) {
-    st = "";
-    localStorage.removeItem("bj-st");
-    error(e);
+    if (!signal.aborted) error(e);
   }
 }
 document.querySelector("#student").onclick = () => {

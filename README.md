@@ -4,7 +4,7 @@
 
 **Une application web pédagogique pour explorer les probabilités, le hasard et la prise de décision.**
 
-![Version](https://img.shields.io/badge/version-0.2.0-18794e)
+![Version](https://img.shields.io/badge/version-0.3.0-18794e)
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=black)
 ![Dépendances](https://img.shields.io/badge/dépendances-0-blue)
@@ -16,6 +16,12 @@ _Des cartes, des probabilités et des décisions — sans argent réel._
 </div>
 
 ---
+
+## Nouveautés de la version 0.3
+
+La classe peut comparer deux stratégies, examiner les espérances et suivre les capitaux en direct. Chaque étudiant peut déplier son historique par pages de 25 mains. Sur grand écran, le jeu et la stratégie simple se placent côte à côte.
+
+[Historique des versions](CHANGELOG.md) · [Calculs et exercices](docs/strategy.md) · [Déploiement et sauvegardes](docs/deployment.md) · [Rapport de livraison et performances](docs/rapport-v0.3.md)
 
 ## Présentation
 
@@ -49,7 +55,7 @@ L'enseignant peut actualiser les résultats, consulter les soldes, les comptes r
 
 ## Règles du jeu
 
-| Règle                   | Version 0.2                                                                                                               |
+| Règle                   | Version 0.3                                                                                                               |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Mise                    | Entière, de 1 au solde disponible                                                                                         |
 | Blackjack naturel       | Gain net de 3:2                                                                                                           |
@@ -103,7 +109,7 @@ node --version
 Définir un mot de passe de développement et démarrer le serveur :
 
 ```powershell
-$env:TEACHER_PASSWORD = "test123"
+$env:TEACHER_PASSWORD = (Get-Credential -UserName enseignant -Message "Mot de passe local").GetNetworkCredential().Password
 npm.cmd start
 ```
 
@@ -116,6 +122,7 @@ Créer localement `.vscode/launch.json` :
 ```json
 {
     "version": "0.2.0",
+    "inputs": [{"id":"password","type":"promptString","description":"Mot de passe local","password":true}],
     "configurations": [
         {
             "type": "node",
@@ -127,7 +134,7 @@ Créer localement `.vscode/launch.json` :
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
             "env": {
-                "TEACHER_PASSWORD": "test123",
+                "TEACHER_PASSWORD": "${input:password}",
                 "PORT": "3000"
             },
             "skipFiles": ["<node_internals>/**"]
@@ -144,25 +151,62 @@ Adapter le chemin de Node.js au besoin. Appuyer sur `F5` pour démarrer, `Shift+
 2. Il crée une activité et communique le code généré aux étudiants.
 3. Les étudiants ouvrent la même adresse web, saisissent le code et un pseudonyme.
 4. Ils jouent avec leur capital virtuel selon les consignes de l'activité.
-5. L'enseignant clique sur **Actualiser**, consulte les résultats et choisit **Exporter CSV**.
+5. L’enseignant suit les résultats en direct et peut télécharger **CSV résumé** ou **CSV historique**.
 
 Pour reprendre une session étudiante, conserver les données du navigateur et éviter de cliquer sur **Changer de session**.
 
+## Stratégie et observations en classe
+
+Le capital proposé est de **100 $** et la mise de référence de **10 $**. Ces deux montants restent modifiables à la création. Les activités antérieures gardent leurs montants et leurs comptes. Leur stratégie est désactivée tant que l’enseignant ne l’autorise pas.
+
+Dans **Options étudiantes**, activer la stratégie puis les modes souhaités. La comparaison requiert les deux modes et son autorisation propre. Les espérances, la recommandation de la main en cours et les comptes ont des réglages distincts. Le bouton **Masquer** conserve la préférence dans le navigateur. Les deux tableaux autorisés séparément restent comparables manuellement. Les contrôles serveur limitent les informations transmises par l’application.
+
+- **Base** utilise le sabot initial moins les cartes de la main considérée et la carte visible du croupier.
+- **Dynamique** déduit toutes les cartes révélées depuis le dernier mélange. Pour une partie ancienne, le serveur reconstitue ces observations à partir des mains terminées et des cartes visibles. La carte cachée reste dans l’ensemble inconnu. Les figures valent dix, mais seule une paire de même rang peut être séparée dans le jeu.
+- **Tableaux**. Chaque case simule une main représentative au début de la distribution. Les mains dures utilisent deux valeurs aussi proches que possible. L’onglet Paires suppose une paire de même rang et vérifie la capacité de couvrir la deuxième mise. Avant la distribution, il utilise la mise de référence. Les cases à 21 sont grises puisque le serveur termine la main. Le cadre suit la situation réelle, dont la composition peut donner une recommandation différente. L’orange signale une différence entre les deux références.
+- **Espérance**. Un gain net de 1 correspond à une mise gagnée. Une égalité vaut 0 et une perte vaut −1. Un naturel vaut +1,5 si le croupier n’a pas de naturel. Le serveur règle immédiatement les naturels, y compris leur égalité. Une stratégie optimale peut avoir une espérance négative.
+
+### Méthode de calcul
+
+Le moteur reçoit uniquement des effectifs par valeur et des cartes publiques. Si N cartes sont inconnues, dont E admissibles comme carte cachée après exclusion du blackjack, la probabilité de tirer la valeur i est `cᵢ × (E − aᵢ) / (E × (N − 1))`. Ici cᵢ désigne son effectif et aᵢ vaut 1 si cette valeur est admissible, 0 sinon. À chaque tirage, on recalcule les effectifs sans remise. Le calcul compare récursivement rester et tirer, en maximisant l’espérance aux étapes suivantes. Le croupier reste sur 17 souple. Les séquences admissibles de même composition sont regroupées pour accélérer le calcul.
+
+**Séparer ≈** estime deux fois l’espérance d’une sous-main optimisée sans exploiter les observations de l’autre. Les deux mises sont incluses. Chaque as ne reçoit qu’une carte et un 21 séparé paie 1 pour 1. Les conseils après séparation utilisent les cartes réellement visibles en mode dynamique. Toute décision où la séparation a été évaluée est exclue des taux de conformité, de même que les résultats indisponibles. Les autres décisions sont conformes à 10⁻⁸ unité près. Ces indicateurs ne constituent pas une note.
+
+Deux workers Node traitent des lots de quatre calculs. L’un est réservé aux décisions et aux recommandations courantes, l’autre aux tableaux. Le serveur mutualise les requêtes identiques et borne les caches, les files et le budget de calcul. Une case impossible ou non calculée affiche un tiret. Les tableaux dynamiques peuvent prendre plus de temps avec plusieurs étudiants.
+
+### Suivi en direct
+
+Le serveur considère comme actif un étudiant ayant communiqué dans les 60 dernières secondes. Un onglet ouvert consulte son état toutes les 15 secondes. Le flux SSE authentifié par en-tête signale les changements, avec un battement toutes les 15 secondes. La reconnexion recharge l’état complet. Le portail enseignant demande les ajouts aux historiques et se resynchronise aussi toutes les 8 secondes. Si un proxy est utilisé, laisser passer les réponses SSE sans les mettre en tampon.
+
+Choisir le nom d’un étudiant pour examiner sa main, son historique et son capital. Les sous-mains comptent séparément. La moyenne à la main n porte sur les étudiants ayant terminé au moins n mains. La ligne pointillée marque le capital initial. Les pourcentages de conformité du groupe pondèrent chaque décision admissible de la même façon.
+
 ## Exportation CSV
 
-Le portail enseignant génère un fichier nommé `<code>.csv`, encodé en UTF-8 avec BOM et utilisant le point-virgule comme séparateur. Une ligne correspond à une main terminée ou à une sous-main après séparation.
+Deux fichiers UTF-8 avec BOM et séparateur point-virgule sont proposés.
 
-| Colonnes                              | Contenu                             |
-| ------------------------------------- | ----------------------------------- |
-| Étudiant, Main, Sous-main             | Identification de la main           |
-| Cartes, Croupier                      | Cartes finales                      |
-| RC initial, TC initial, Jeux restants | État du comptage avant distribution |
-| Mise, Gain, Solde                     | Résultats financiers fictifs        |
-| Décisions                             | Actions effectuées                  |
+- `<code>-resume.csv` contient les capitaux, le gain, le rendement en pourcentage, les résultats et les deux taux de conformité par étudiant.
+- `<code>-historique.csv` contient une ligne par décision ou résultat, avec horodatage UTC, main et sous-main, cartes publiques, mise, gain, solde, comptes initiaux ou comptes à la décision, actions, recommandations, espérances et affichage déclaré par le navigateur. Les observations absentes des anciennes versions restent vides. Pour une séparation, la ligne de décision cumule le gain des deux mains. Pour sommer les gains ou les mises, filtrer sur les événements **Résultat**.
 
-Le fichier peut être importé dans Excel ou analysé avec Python ou R. Actualiser le portail avant l'exportation pour récupérer les derniers résultats.
+## Tests et Docker
+
+Exécuter `npm test` (ou `npm.cmd test` sous Windows). Les tests créent une activité fictive dans un dossier temporaire et redémarrent le serveur sur un port éphémère.
+
+La commande `npm.cmd run benchmark` simule 40 étudiants, 200 distributions et 40 tableaux dynamiques dans un dossier temporaire distinct. Les colonnes donnent le nombre de requêtes, puis la médiane, le 95e centile et le maximum en millisecondes.
+
+Après avoir défini `TEACHER_PASSWORD` dans l’environnement, exécuter les commandes suivantes.
+
+```sh
+docker build -t blackjack-labo .
+docker run --rm -p 3000:3000 -e TEACHER_PASSWORD -v blackjack-data:/data blackjack-labo
+```
+
+La route publique `GET /health` répond `ok` lorsque le serveur HTTP est disponible. Elle ne vérifie pas l’écriture sur disque.
 
 ## Déploiement sur Render
+
+Le [modèle Render](https://render.com/docs/blueprint-spec) fourni dans `render.yaml` utilise Docker, le plan gratuit et un déploiement manuel. Il faut fournir le secret dans Render. Le chemin `/data` seul ne rend pas le stockage persistant. Pour conserver les activités, monter un disque sur ce chemin avec une offre compatible. Vérifier les coûts avant toute création de service.
+
+Pour configurer manuellement un service Node, suivre ces étapes.
 
 1. Publier le code dans un dépôt GitHub, de préférence privé.
 2. Dans [Render](https://dashboard.render.com/), créer un **Web Service** associé au dépôt.
@@ -181,7 +225,7 @@ Le Dockerfile fourni permet également un déploiement dans un environnement Doc
 
 ## Stockage et sauvegarde
 
-La version 0.2 utilise un fichier JSON local. **Supabase n'est pas requis.**
+La version 0.3 utilise un fichier JSON local. **Supabase n'est pas requis.**
 
 | Variable           | Description             | Valeur par défaut      |
 | ------------------ | ----------------------- | ---------------------- |
@@ -194,7 +238,9 @@ Le fichier `db.json` conserve les activités, les joueurs, les sabots, les mains
 > [!WARNING]
 > Sur Render, sans disque persistant, les données peuvent être perdues lors d'un redémarrage ou d'un redéploiement. Exporter les résultats CSV avant chaque mise à jour. Un CSV conserve les résultats des mains terminées, mais ne permet pas de restaurer les sessions complètes.
 
-Pour une conservation durable, utiliser un volume persistant si l'offre d'hébergement le permet, définir `DATA_DIR` vers son point de montage et sauvegarder régulièrement `db.json`. Ne faire fonctionner qu'un seul processus serveur par fichier de données.
+Pour une conservation durable, utiliser un volume persistant si l'offre d'hébergement le permet, définir `DATA_DIR` vers son point de montage et sauvegarder régulièrement `db.json`. Ne faire fonctionner qu’un seul processus serveur par fichier de données. Chaque mutation réécrit le JSON complet via un fichier temporaire. Les lectures et les signaux de présence ne déclenchent aucune écriture. Plusieurs instances auraient des copies divergentes en mémoire et risqueraient d’écraser leurs modifications. Les historiques volumineux augmentent le coût de chaque sauvegarde.
+
+Utiliser HTTPS, des pseudonymes et un mot de passe distinct. Protéger le fichier JSON comme un secret car il contient les jetons des étudiants. Limiter l’accès aux sauvegardes et supprimer les données devenues inutiles.
 
 Ne jamais publier les fichiers `.env`, `.vscode/launch.json` contenant un secret, `data/` ou les exportations CSV étudiantes sur GitHub.
 
@@ -205,7 +251,11 @@ blackjack-labo/
 ├── public/
 │   ├── index.html       # Structure de l'interface
 │   ├── style.css        # Apparence de l'application
-│   └── app.js           # Portails et exportation CSV
+│   ├── app.js           # Portails
+│   └── dashboard.js, strategy.js, live.js
+├── lib/                 # Calcul, worker, observations et flux SSE
+├── blackjack.test.mjs   # Tests Node
+├── render.yaml          # Modèle de déploiement
 ├── server.mjs           # API, règles et stockage JSON
 ├── package.json         # Configuration Node.js
 ├── Dockerfile           # Déploiement Docker
@@ -219,7 +269,8 @@ blackjack-labo/
 
 | Version | Évolutions                                                                                     |
 | ------- | ---------------------------------------------------------------------------------------------- |
-| **0.2** | Mises variables, séparation des paires, gestion des sous-mains et export CSV enrichi           |
+| **0.3** | Stratégies, espérances, portail en direct, graphiques et deux exports CSV |
+| 0.2 | Mises variables, séparation des paires, gestion des sous-mains et export CSV enrichi           |
 | 0.1     | Portails étudiant et enseignant, activités, sabot individuel, comptage Hi-Lo et stockage local |
 
 ## Limites et pistes de développement

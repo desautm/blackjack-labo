@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: blackjack-labo
+    runtime: docker
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    envVars:
+      - key: TEACHER_PASSWORD
+        sync: false
+      - key: DATA_DIR
+        value: /data

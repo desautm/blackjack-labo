@@ -30,7 +30,7 @@ export function visibility() {
     highlight: !!document.querySelector("#recommend .badge"),
   };
 }
-export function strategy(p, api) {
+export function strategy(p, api, previous) {
   const root = document.querySelector("#strategy"),
     r = p.config;
   const options = Object.keys(modes).filter(
@@ -49,7 +49,7 @@ export function strategy(p, api) {
     load(true);
   };
   const body = root.querySelector("#strategyBody");
-  async function load(auto) {
+  async function load(auto, restore) {
     const id = ++version,
       kinds = choice === "compare" ? ["base", "dynamic"] : [choice];
     const stale = () => version !== id || !body.isConnected;
@@ -64,6 +64,9 @@ export function strategy(p, api) {
          `<span class="badge ${a}">${actions[a][0]} · ${actions[a]}</span>`,
      )
      .join(" ")} <span class="badge none">— Indisponible</span></p>`;
+    // Réserver la place des tableaux pendant le calcul asynchrone.
+    const placeholder = body.querySelector("#grid");
+    if (restore) placeholder.style.minHeight = restore.height + "px";
     body.querySelector("select").onchange = (e) => {
       choice = e.target.value;
       load(false);
@@ -138,6 +141,10 @@ export function strategy(p, api) {
           ? `<p>${differences} différence(s) en orange parmi les cases calculées</p>`
           : "") +
         `<div class="grids">${grids}</div><p id="inspect" aria-live="polite">${r.expect ? "Sélectionnez une case pour consulter ses espérances." : ""}</p>`;
+      if (restore)
+        grid.querySelectorAll(".scroll").forEach((node, i) => {
+          node.scrollLeft = restore.offsets[i] ?? 0;
+        });
       grid.onclick = (e) => {
         if (!e.target.dataset.cell) return;
         const [, i, j] = e.target.dataset.cell.split(",");
@@ -150,6 +157,12 @@ export function strategy(p, api) {
       };
     } catch (e) {
       if (!stale()) body.querySelector("#grid").textContent = e.message;
+    } finally {
+      placeholder.style.minHeight = "";
     }
+  }
+  if (previous) {
+    root.querySelector("#show").textContent = "Masquer l’analyse";
+    load(false, previous);
   }
 }

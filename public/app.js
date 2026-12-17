@@ -1,5 +1,5 @@
 import { actions, strategy, visibility } from "./strategy.js";
-import { conseiller } from "./strategie.js";
+import { conseiller, chartState } from "./strategie.js";
 import { dashboard, checks } from "./dashboard.js";
 import { watch } from "./live.js";
 let controller, current;
@@ -101,13 +101,51 @@ function student(p) {
     ? (100 * p.count.remaining) / (52 * p.config.decks)
     : 0;
   let h = p.hand;
-  app.innerHTML = `<div class="playArea"><div><section><h2>${esc(p.config.title)}</h2><div class="stats"><div>Solde virtuel<strong>${num(p.balance)}</strong></div><div>Mains jouées<strong>${p.played}</strong></div><div>${h && !h.done ? "Mise engagée" : "Mise de référence"}<strong>${h && !h.done ? h.bet * (h.parts?.length || 1) : p.config.bet}</strong></div></div>${p.count ? `<p>Compte courant : ${p.count.rc} · Compte réel : <b>${num(p.count.tc)}</b> · Paquets initiaux : ${p.config.decks}</p><p>${p.count.remaining} cartes · ≈ ${num(p.count.decks)} paquets · ${num(percent)} %</p><progress aria-label="Sabot restant" value="${percent}" max="100"></progress>` : ""}</section><section class="felt"><h3>Croupier</h3><div class="cards">${cards(h?.dealer || [])}</div>${(h?.parts || [{ cards: h?.cards || [] }]).map((x, i) => `<div class="subhand ${h?.parts?.length > 1 && !h.done && i === (h.active || 0) ? "active" : ""}"><h3>${h?.parts?.length > 1 ? "Main " + (i + 1) : "Votre main"}</h3><div class="cards">${cards(x.cards)}</div>${x.gain !== undefined ? `<p>Résultat : ${num(x.gain)}</p>` : x.done ? "Terminée" : ""}</div>`).join("")}<p>${h?.done ? (h.gain > 0 ? "Gain : +" : h.gain < 0 ? "Perte : " : "Égalité : ") + num(h.gain) : h ? "À vous de jouer" : "Prêt à jouer"}</p></section><div class="actions">${!h || h.done ? `<label class="bet-input">Mise virtuelle<input id="bet" type="number" min="1" max="${Math.floor(p.balance)}" step="1" value="${Math.min(Math.floor(p.balance), h?.bet || p.config.bet)}"></label><button data-action="deal" ${p.balance < 1 ? "disabled" : ""}>Distribuer</button>` : `<button data-action="hit">Tirer</button><button data-action="stand">Rester</button>${p.canSplit ? '<button data-action="split">Séparer</button>' : ""}`}</div><p id="error" class="error"></p></div><div id="strategy"></div></div>
+  const previous = app.querySelector(".student-strategy");
+  const scroll = previous?.scrollTop ?? 0;
+  const charts = chartState(previous?.querySelector("#advisor details"));
+  const grid = previous?.querySelector("#grid");
+  const analysis = grid && {
+    height: grid.offsetHeight,
+    offsets: [...grid.querySelectorAll(".scroll")].map(
+      (node) => node.scrollLeft,
+    ),
+  };
+  app.innerHTML = `<div class="student-layout">
+  <div class="student-game">
+  <button id="strategy-toggle" aria-expanded="false" aria-controls="tools">Stratégie</button>
+  <section><h2>${esc(p.config.title)}</h2><div class="stats"><div>Solde virtuel<strong>${num(p.balance)}</strong></div><div>Mains jouées<strong>${p.played}</strong></div><div>${h && !h.done ? "Mise engagée" : "Mise de référence"}<strong>${h && !h.done ? h.bet * (h.parts?.length || 1) : p.config.bet}</strong></div></div></section><section class="felt"><h3>Croupier</h3><div class="cards">${cards(h?.dealer || [])}</div>${(h?.parts || [{ cards: h?.cards || [] }]).map((x, i) => `<div class="subhand ${h?.parts?.length > 1 && !h.done && i === (h.active || 0) ? "active" : ""}"><h3>${h?.parts?.length > 1 ? "Main " + (i + 1) : "Votre main"}</h3><div class="cards">${cards(x.cards)}</div>${x.gain !== undefined ? `<p>Résultat : ${num(x.gain)}</p>` : x.done ? "Terminée" : ""}</div>`).join("")}<p>${h?.done ? (h.gain > 0 ? "Gain : +" : h.gain < 0 ? "Perte : " : "Égalité : ") + num(h.gain) : h ? "À vous de jouer" : "Prêt à jouer"}</p></section><div class="actions">${!h || h.done ? `<label class="bet-input">Mise virtuelle<input id="bet" type="number" min="1" max="${Math.floor(p.balance)}" step="1" value="${Math.min(Math.floor(p.balance), h?.bet || p.config.bet)}"></label><button data-action="deal" ${p.balance < 1 ? "disabled" : ""}>Distribuer</button>` : `<button data-action="hit">Tirer</button><button data-action="stand">Rester</button>${p.canSplit ? '<button data-action="split">Séparer</button>' : ""}`}</div><p id="error" class="error"></p>
   <section><details id="past"><summary>Historique des mains (${p.played})</summary><div class="scroll"></div><nav></nav></details></section>
-  <button id="leave">Changer de session</button>`;
-  const panel = document.createElement("div");
-  document.querySelector("#error").after(panel);
-  conseiller(panel, p);
-  strategy(p, api);
+  <button id="leave">Changer de session</button>
+  </div>
+  <aside class="student-strategy" id="tools" aria-label="Outils stratégiques">
+    ${p.count ? `<section><h2>Sabot</h2><p>Compte courant : ${p.count.rc} · Compte réel : <b>${num(p.count.tc)}</b> · Paquets initiaux : ${p.config.decks}</p><p>${p.count.remaining} cartes · ≈ ${num(p.count.decks)} paquets · ${num(percent)} %</p><progress aria-label="Sabot restant" value="${percent}" max="100"></progress></section>` : ""}
+    <div id="advisor"></div>
+    <div id="strategy"></div>
+  </aside></div>`;
+  const tools = app.querySelector("#tools");
+  conseiller(tools.querySelector("#advisor"), p, charts);
+  strategy(p, api, analysis);
+  const toggle = app.querySelector("#strategy-toggle");
+  if (!tools.querySelector("section")) {
+    tools.remove();
+    toggle.remove();
+  } else {
+    function drawer(open) {
+      tools.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Fermer la stratégie" : "Stratégie";
+    }
+    drawer(!!previous?.classList.contains("is-open"));
+    toggle.onclick = () => drawer(!tools.classList.contains("is-open"));
+    app.querySelector(".student-layout").onkeydown = (event) => {
+      if (event.key === "Escape" && tools.classList.contains("is-open")) {
+        drawer(false);
+        toggle.focus();
+      }
+    };
+    tools.scrollTop = scroll;
+  }
   const past = document.querySelector("#past");
   async function page(offset) {
     const node = past.querySelector(".scroll");

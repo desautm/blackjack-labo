@@ -383,15 +383,107 @@ section {
   }
 }
 
-.playArea > div {
+main:has(.student-layout) {
+  max-width: 1600px;
+  width: 100%;
+}
+.student-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 34vw, 420px);
+  gap: 20px;
+  align-items: start;
+}
+.student-layout:not(:has(.student-strategy)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.student-game,
+.student-strategy {
   min-width: 0;
 }
-@media (min-width: 1100px) {
-  .playArea:has(#strategyMode):not(
-      :has(#strategyMode option[value="compare"]:checked)
-    ) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 18px;
+.student-strategy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+}
+.student-strategy > * {
+  flex: none;
+}
+.student-strategy > div:empty,
+#strategy-toggle {
+  display: none;
+}
+.student-strategy section {
+  padding: 16px;
+  margin: 0;
+}
+.student-strategy h2 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+.student-strategy summary {
+  background: #e9f1ed;
+  border-radius: 8px;
+  color: #123d32;
+  font-weight: 600;
+}
+.student-strategy .scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+.student-strategy .matrix button {
+  min-width: 38px;
+}
+.student-strategy .matrix tr > th:first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  padding-inline: 4px;
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 560px) {
+  .student-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #strategy-toggle {
+    display: block;
+    position: sticky;
+    margin: 0 0 10px auto;
+    top: 10px;
+    z-index: 3;
+    box-shadow: 0 2px 10px #123d3240;
+  }
+  #strategy-toggle[aria-expanded="true"] {
+    position: fixed;
+    right: 10px;
+  }
+  .student-game:has(#strategy-toggle[aria-expanded="true"]) {
+    padding-top: 58px;
+  }
+  .student-strategy {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 2;
+    width: min(94vw, 420px);
+    max-height: 100dvh;
+    padding: 68px 8px 16px;
+    background: #f3f5f4;
+    visibility: hidden;
+    transform: translateX(100%);
+    overscroll-behavior: contain;
+  }
+  .student-strategy.is-open {
+    visibility: visible;
+    transform: none;
+    box-shadow: -6px 0 30px #123d3240;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .student-strategy {
+      transition: transform 180ms ease;
+    }
   }
 }

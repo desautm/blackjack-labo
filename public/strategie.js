@@ -150,7 +150,20 @@ export function conseils(p, adjust = false) {
   };
 }
 
-export function conseiller(root, p) {
+export function chartState(details) {
+  if (!details?.querySelector("[data-tab]")) return;
+  return {
+    open: details.open,
+    offsets: Object.fromEntries(
+      [...details.querySelectorAll("details[open]")].map((node) => [
+        node.dataset.tab,
+        node.querySelector(".scroll").scrollLeft,
+      ]),
+    ),
+  };
+}
+
+export function conseiller(root, p, previous) {
   const r = p.config;
   if (!r.strategy || !r.base) return;
   const hand = r.highlight && situation(p);
@@ -164,8 +177,8 @@ export function conseiller(root, p) {
   const adjust = root.querySelector("#adjust");
   const details = root.querySelector("details");
   let shown = false;
-  let tab = hand?.type || "hard";
-  function render() {
+  const charts = root.querySelector("#charts");
+  function render(updateTables = false) {
     const calculate = conseils(p, adjust?.checked);
     const tip = root.querySelector("#tip");
     tip.replaceChildren();
@@ -185,35 +198,46 @@ export function conseiller(root, p) {
         "beforeend",
         "<p>Les ajustements Hi-Lo sont approximatifs et dépendent des règles du jeu.</p>",
       );
-    if (!details.open) return;
-    const charts = root.querySelector("#charts");
-    const rows =
-      tab === "pair"
-        ? columns
-        : Array.from(
-            { length: tab === "hard" ? 17 : 9 },
-            (_, i) => i + (tab === "hard" ? 4 : 12),
-          );
-    function cell(row, up) {
-      const soft = tab === "soft" || (tab === "pair" && row === 11);
-      const total = tab === "pair" ? (soft ? 12 : row * 2) : row;
-      const { move } = calculate({ type: tab, row, up, soft, total });
-      const active = hand?.type === tab && hand.row === row && hand.up === up;
-      return `<td class="${move} ${active ? "focus" : ""}"><button
-        ${active ? 'aria-current="true"' : ""} data-row="${row}" data-up="${up}"
-        aria-label="${tab === "pair" ? label(row) + "×2" : row} contre ${label(up)} · ${actions[move]}">${actions[move][0]}</button></td>`;
+    if (!details.open && updateTables && charts.innerHTML) {
+      previous = chartState(details);
+      charts.replaceChildren();
     }
-    charts.innerHTML = `<nav>${Object.entries({
+    if (!details.open || (!updateTables && charts.innerHTML)) return;
+    const names = {
       hard: "Mains dures",
       soft: "Mains souples",
       pair: "Paires",
-    })
-      .map(
-        ([key, title]) =>
-          `<button data-tab="${key}" aria-pressed="${key === tab}">${title}</button>`,
-      )
-      .join("")}</nav>
-      <p>T · Tirer &nbsp; R · Rester ${p.canSplit ? " &nbsp; S · Séparer" : " · Séparation indisponible"}</p>
+    };
+    const offsets = (charts.innerHTML ? chartState(details) : previous)?.offsets
+      ?? { [hand?.type || "hard"]: 0 };
+    charts.innerHTML = `<p>T · Tirer &nbsp; R · Rester ${p.canSplit ? " &nbsp; S · Séparer" : " · Séparation indisponible"}</p>
+      ${Object.entries(names)
+        .map(([tab, name]) => chart(tab, name))
+        .join("")}
+      <p aria-live="polite"></p>`;
+    for (const [tab, offset] of Object.entries(offsets)) {
+      if (offset)
+        charts.querySelector(`[data-tab="${tab}"] .scroll`).scrollLeft = offset;
+    }
+    function chart(tab, name) {
+      const rows =
+        tab === "pair"
+          ? columns
+          : Array.from(
+              { length: tab === "hard" ? 17 : 9 },
+              (_, i) => i + (tab === "hard" ? 4 : 12),
+            );
+      function cell(row, up) {
+        const soft = tab === "soft" || (tab === "pair" && row === 11);
+        const total = tab === "pair" ? (soft ? 12 : row * 2) : row;
+        const { move } = calculate({ type: tab, row, up, soft, total });
+        const active = hand?.type === tab && hand.row === row && hand.up === up;
+        return `<td class="${move} ${active ? "focus" : ""}"><button
+        ${active ? 'aria-current="true"' : ""} data-row="${row}" data-up="${up}"
+        aria-label="${tab === "pair" ? label(row) + "×2" : row} contre ${label(up)} · ${actions[move]}">${actions[move][0]}</button></td>`;
+      }
+      return `<details data-tab="${tab}" ${Object.hasOwn(offsets, tab) ? "open" : ""}>
+      <summary>${name}</summary>
       <div class="scroll"><table class="matrix"><thead><tr><th>Main</th>
       ${columns.map((n) => `<th>${label(n)}</th>`).join("")}</tr></thead><tbody>
       ${rows
@@ -221,15 +245,10 @@ export function conseiller(root, p) {
           (row) => `<tr><th>${tab === "pair" ? label(row) + "×2" : row}</th>
       ${columns.map((up) => cell(row, up)).join("")}</tr>`,
         )
-        .join("")}</tbody></table></div>
-      <p aria-live="polite"></p>`;
+        .join("")}</tbody></table></div></details>`;
+    }
     charts.onclick = (e) => {
-      const { tab: next, row, up } = e.target.dataset;
-      if (next) {
-        tab = next;
-        render();
-      }
-      if (row)
+      if (e.target.dataset.row)
         charts.lastElementChild.textContent =
           e.target.getAttribute("aria-label");
     };
@@ -241,6 +260,10 @@ export function conseiller(root, p) {
       reveal.setAttribute("aria-expanded", String(shown));
       render();
     };
-  if (adjust) adjust.onchange = render;
-  details.ontoggle = render;
+  if (adjust) adjust.onchange = () => render(true);
+  details.ontoggle = () => render();
+  if (previous?.open) {
+    details.open = true;
+    render();
+  }
 }

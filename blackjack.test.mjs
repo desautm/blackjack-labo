@@ -175,6 +175,7 @@ test(
       code,
       strategy: true,
       base: true,
+      dynamic: true,
       highlight: true,
     });
     assert.match(await event(), /update/);

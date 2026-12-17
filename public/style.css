@@ -264,6 +264,16 @@ summary {
   border-collapse: separate;
   border-spacing: 2px;
 }
+#charts {
+  margin-top: 12px;
+}
+#charts .matrix button {
+  min-width: 40px;
+  min-height: 40px;
+}
+#tip + details {
+  margin-top: 16px;
+}
 .matrix td,
 .matrix th {
   text-align: center;
@@ -355,11 +365,11 @@ section {
 }
 @media (max-width: 600px) {
   .matrix {
-    font-size: 12px;
+    font-size: 15px;
     border-spacing: 1px;
   }
   .matrix button {
-    min-width: 20px;
+    min-width: 38px;
   }
   #rooms section {
     padding: 10px;

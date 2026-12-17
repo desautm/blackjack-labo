@@ -174,6 +174,7 @@ const server = http.createServer(async (req, res) => {
           "dashboard.js",
           "live.js",
           "strategy.js",
+          "strategie.js",
           "style.css",
         ].includes(f)
       ) {
@@ -347,7 +348,7 @@ const server = http.createServer(async (req, res) => {
           !["current", "hard", "soft", "pairs"].includes(b.tab)
         )
           fail("Demande invalide");
-        if (b.compare && !(r.compare && r.base && r.dynamic))
+        if (b.compare && !(r.showCount && r.compare && r.base && r.dynamic))
           fail("Comparaison non autorisée");
         const key = JSON.stringify([b.kind, b.tab]);
         if (!requests.has(p)) requests.set(p, new Map());

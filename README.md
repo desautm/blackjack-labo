@@ -159,7 +159,17 @@ Pour reprendre une session étudiante, conserver les données du navigateur et �
 
 Le capital proposé est de **100 $** et la mise de référence de **10 $**. Ces deux montants restent modifiables à la création. Les activités antérieures gardent leurs montants et leurs comptes. Leur stratégie est désactivée tant que l’enseignant ne l’autorise pas.
 
-Dans **Options étudiantes**, activer la stratégie puis les modes souhaités. La comparaison requiert les deux modes et son autorisation propre. Les espérances, la recommandation de la main en cours et les comptes ont des réglages distincts. Le bouton **Masquer** conserve la préférence dans le navigateur. Les deux tableaux autorisés séparément restent comparables manuellement. Les contrôles serveur limitent les informations transmises par l’application.
+### Conseiller stratégique
+
+Dans **Options étudiantes**, cocher **Afficher la stratégie** et **Stratégie de base** pour donner accès aux tableaux. Cocher aussi **Recommandation et mise en évidence** pour activer **Révéler le conseil** sous le plateau et encadrer la case de la sous-main active. Après chaque action ou distribution, le conseil et les tableaux se referment.
+
+Le module `public/strategie.js` adapte les tableaux du simulateur aux sabots de un, deux ou plusieurs paquets. Un as vaut 11 si le total le permet, sinon 1. Le doublement se replie sur Tirer ou Rester selon la case. Le conseiller propose Séparer uniquement si le serveur l’autorise. Un valet et une dame donnent un 20 dur. Après séparation, une nouvelle paire se joue selon son total.
+
+Quand les comptes sont visibles, **Ajuster selon le compte réel** permet de comparer la base à une approximation Hi-Lo. La case est décochée au départ. Par exemple, avec 16 dur contre 10, le tableau passe de Tirer à Rester si le compte réel est strictement positif. Les seuils dépendent des règles et ne garantissent aucun gain. Si les comptes sont masqués, le navigateur ne reçoit aucun compte et seule la base est accessible.
+
+### Analyse par espérance
+
+Ce panneau distinct conserve les calculs de la version 0.3. Il peut donner une autre réponse que le conseiller, car il utilise la composition des cartes. Les indicateurs de conformité restent fondés sur ces calculs. Le mode dynamique exige aussi l’affichage des comptes. La comparaison exige les deux modes et son autorisation propre.
 
 - **Base** utilise le sabot initial moins les cartes de la main considérée et la carte visible du croupier.
 - **Dynamique** déduit toutes les cartes révélées depuis le dernier mélange. Pour une partie ancienne, le serveur reconstitue ces observations à partir des mains terminées et des cartes visibles. La carte cachée reste dans l’ensemble inconnu. Les figures valent dix, mais seule une paire de même rang peut être séparée dans le jeu.

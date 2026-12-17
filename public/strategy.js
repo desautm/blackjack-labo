@@ -34,17 +34,20 @@ export function strategy(p, api) {
   const root = document.querySelector("#strategy"),
     r = p.config;
   const options = Object.keys(modes).filter(
-    (k) => r.strategy && r[k] && (k !== "compare" || (r.base && r.dynamic)),
+    (k) =>
+      r.strategy &&
+      r[k] &&
+      (k === "base" || r.showCount) &&
+      (k !== "compare" || (r.base && r.dynamic)),
   );
   if (!options.length) return;
   if (!options.includes(choice)) choice = options[0];
-  const open = localStorage.getItem("strategy") !== "off";
-  root.innerHTML = `<section><h2>Stratégie du blackjack</h2><button id="show">${open ? "Masquer" : "Afficher"} la stratégie</button><div id="strategyBody"></div></section>`;
+  root.innerHTML = `<section><h2>Analyse par espérance</h2><button id="show">Afficher l’analyse</button><div id="strategyBody"></div></section>`;
   root.querySelector("#show").onclick = () => {
-    localStorage.setItem("strategy", open ? "off" : "on");
-    strategy(p, api);
+    if (body.childElementCount) return strategy(p, api);
+    root.querySelector("#show").textContent = "Masquer l’analyse";
+    load(true);
   };
-  if (!open) return;
   const body = root.querySelector("#strategyBody");
   async function load(auto) {
     const id = ++version,
@@ -149,5 +152,4 @@ export function strategy(p, api) {
       if (!stale()) body.querySelector("#grid").textContent = e.message;
     }
   }
-  load(true);
 }
